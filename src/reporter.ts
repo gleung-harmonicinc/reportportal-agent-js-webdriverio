@@ -166,7 +166,9 @@ export class Reporter extends WDIOReporter {
       parentId,
     );
     promiseErrorHandler(promise);
-    this.storage.addTest({ name, id: tempId });
+    const suite = this.storage.getCurrentSuite();
+    const suiteData = suite ? this.storage.getAdditionalSuiteData(suite.name) : {};
+    this.storage.addTest({ name, id: tempId, attributes: suiteData.attributes });
   }
 
   onTestPass(testStats: TestStats): void {
@@ -319,6 +321,14 @@ export class Reporter extends WDIOReporter {
       const data = this.storage.getAdditionalSuiteData(suite);
       const newData = { attributes: (data.attributes || []).concat(attributes) };
       this.storage.addAdditionalSuiteData(suite, newData);
+    } else if (!this.storage.getCurrentTest()) {
+      const currentSuite = this.storage.getCurrentSuite();
+      if (currentSuite) {
+        const data = this.storage.getAdditionalSuiteData(currentSuite.name);
+        this.storage.addAdditionalSuiteData(currentSuite.name, {
+          attributes: (data.attributes || []).concat(attributes),
+        });
+      }
     } else {
       this.storage.updateCurrentTest({ attributes });
     }

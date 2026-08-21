@@ -51,6 +51,14 @@ describe('reporterApiHandlers', () => {
       expect(reporter['storage'].getAdditionalSuiteData(suiteName)).toEqual({ attributes });
     });
 
+    it('reporter.addAttributes stores attributes on the active suite before a test starts', () => {
+      reporter['storage'].removeTest(testId);
+
+      reporter.addAttributes({ attributes });
+
+      expect(reporter['storage'].getAdditionalSuiteData(suiteName)).toEqual({ attributes });
+    });
+
     it('reporter.addAttributes pass wrong params', () => {
       const log = jest.spyOn(console, 'error');
       //@ts-ignore
