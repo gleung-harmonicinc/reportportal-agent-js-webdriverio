@@ -67,6 +67,17 @@ describe('onSuiteStart', () => {
     });
   });
 
+  it('inherits attributes from an outer suite for a nested suite', () => {
+    reporter['storage'].addSuite({ id: 'suite_outer_id', name: 'outer_suite' });
+    reporter.addAttributes({ attributes: [{ key: 'Owner', value: 'owner@example.com' }] });
+
+    reporter.onSuiteStart({ ...suiteStats, title: 'inner_suite' });
+
+    expect(reporter['storage'].getAdditionalSuiteData('inner_suite')).toEqual({
+      attributes: [{ key: 'Owner', value: 'owner@example.com' }],
+    });
+  });
+
   it('suite with logs. should call client.sendLog method', () => {
     reporter['storage'].addAdditionalSuiteData(suiteName, {
       logs: [

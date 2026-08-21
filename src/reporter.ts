@@ -112,6 +112,18 @@ export class Reporter extends WDIOReporter {
     const suiteItem = this.storage.getCurrentSuite();
     const parentId = suiteItem ? suiteItem.id : null;
     const { title: name } = suiteStats;
+    const parentSuiteData = suiteItem
+      ? this.storage.getAdditionalSuiteData(suiteItem.name)
+      : {};
+    if (parentSuiteData.attributes) {
+      const suiteData = this.storage.getAdditionalSuiteData(name);
+      this.storage.addAdditionalSuiteData(name, {
+        attributes: [
+          ...parentSuiteData.attributes,
+          ...(suiteData.attributes || []),
+        ],
+      });
+    }
     this.testFilePath = suiteStats.file;
     const ancestors = this.storage.getAllSuites();
     const codeRef = getCodeRef(this.testFilePath, name, ancestors);
